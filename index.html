@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>갓생 한 스푼 | 나의 인내심을 자산으로</title>
+	<link rel="icon" href="https://fav.farm/💰" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;700;900&display=swap');
+        body { font-family: 'Pretendard', sans-serif; background: #f3f4f6; color: #1f2937; }
+        .card { background: white; border-radius: 24px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
+        .slider { -webkit-appearance: none; width: 100%; height: 6px; background: #e5e7eb; border-radius: 10px; }
+        .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: #2563eb; border-radius: 50%; cursor: pointer; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .list-item { transition: all 0.2s ease; }
+        .list-item:hover { transform: translateX(5px); }
+        .bg-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); }
+    </style>
+</head>
+<body class="pb-10">
+
+    <div class="max-w-lg mx-auto px-4 py-8">
+        <header class="text-center mb-10">
+            <div class="inline-block bg-blue-100 text-blue-600 px-4 py-1 rounded-full text-sm font-bold mb-3">2026 재테크 시뮬레이터</div>
+            <h1 class="text-4xl font-black mb-2 tracking-tight">💰 갓생 한 스푼</h1>
+            <p class="text-gray-500">오늘 참은 욕구가 미래의 큰 자산이 됩니다.</p>
+        </header>
+
+        <div class="card p-6 mb-6">
+            <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                <i class="fas fa-plus-circle text-blue-500"></i> 무엇을 아껴볼까요?
+            </h2>
+            <div class="grid grid-cols-2 gap-2 mb-6">
+                <button onclick="addItem('☕️ 커피', 5000)" class="py-3 bg-gray-50 hover:bg-blue-50 border border-gray-100 rounded-xl text-sm font-semibold transition-all">☕️ 커피 (5천원)</button>
+                <button onclick="addItem('🚬 담배', 4500)" class="py-3 bg-gray-50 hover:bg-blue-50 border border-gray-100 rounded-xl text-sm font-semibold transition-all">🚬 담배 (4.5천원)</button>
+                <button onclick="addItem('🛵 배달비', 20000)" class="py-3 bg-gray-50 hover:bg-blue-50 border border-gray-100 rounded-xl text-sm font-semibold transition-all">🛵 배달비 (2만원)</button>
+                <button onclick="addItem('🚕 택시비', 12000)" class="py-3 bg-gray-50 hover:bg-blue-50 border border-gray-100 rounded-xl text-sm font-semibold transition-all">🚕 택시비 (1.2만원)</button>
+            </div>
+
+            <div id="itemList" class="space-y-3 mb-4">
+                </div>
+            
+            <div class="border-t pt-4 flex justify-between items-center">
+                <span class="font-bold text-gray-500">하루 총 절약액</span>
+                <span class="text-2xl font-black text-blue-600" id="totalDailyText">0원</span>
+            </div>
+        </div>
+
+        <div class="card p-6 mb-6 space-y-8">
+            <div>
+                <div class="flex justify-between mb-3">
+                    <label class="font-bold text-gray-700">절약 기간</label>
+                    <span class="text-blue-600 font-black" id="periodText">10년</span>
+                </div>
+                <input type="range" min="1" max="40" step="1" value="10" class="slider" id="periodRange" oninput="calculate()">
+            </div>
+            <div>
+                <div class="flex justify-between mb-3">
+                    <label class="font-bold text-gray-700">연상 수익률 (복리)</label>
+                    <span class="text-green-600 font-black" id="rateText">8%</span>
+                </div>
+                <input type="range" min="0" max="20" step="0.5" value="8" class="slider" id="rateRange" oninput="calculate()">
+            </div>
+        </div>
+
+        <div id="resultCard" class="bg-blue-600 card p-8 text-white text-center transition-all duration-500">
+            <h3 class="text-blue-100 font-bold mb-2">미래에 받게 될 선물</h3>
+            <div class="text-4xl font-black mb-4 tracking-tighter" id="finalResult">0원</div>
+            <p class="text-sm text-blue-50 border-t border-blue-400/30 pt-4 leading-relaxed" id="resultDescription">
+                항목을 추가하여 스노우볼을 굴려보세요!
+            </p>
+        </div>
+
+        <div class="mt-8 bg-white border-2 border-dashed border-gray-200 rounded-3xl h-32 flex items-center justify-center text-gray-400 text-sm">
+            광고 슬롯 (부동산/금융/카드 추천)
+        </div>
+    </div>
+
+    <script>
+        let savingsItems = [];
+
+        function addItem(name, price) {
+            const id = Date.now();
+            savingsItems.push({ id, name, price });
+            renderItems();
+            calculate();
+        }
+
+        function removeItem(id) {
+            savingsItems = savingsItems.filter(item => item.id !== id);
+            renderItems();
+            calculate();
+        }
+
+        function renderItems() {
+            const listEl = document.getElementById('itemList');
+            listEl.innerHTML = '';
+            savingsItems.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'list-item flex justify-between items-center bg-gray-50 p-3 rounded-xl border border-gray-100';
+                div.innerHTML = `
+                    <span class="font-semibold text-gray-700">${item.name}</span>
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-bold text-gray-400">${item.price.toLocaleString()}원</span>
+                        <button onclick="removeItem(${item.id})" class="text-red-400 hover:text-red-600"><i class="fas fa-times-circle"></i></button>
+                    </div>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+        function getDynamicMessage(value) {
+            if (value >= 1000000000) return "🏢 강남 입성 가시권! 당신의 인내심이 빌딩을 세우고 있습니다.";
+            if (value >= 500000000) return "🏠 수도권 내 집 마련의 꿈, 절약만으로 실현 가능한 수준입니다.";
+            if (value >= 300000000) return "👴 노후 준비 끝! 매달 이자만 받아도 여유로운 삶이 보장됩니다.";
+            if (value >= 100000000) return "💎 드디어 1억 돌파! 이제 돈이 스스로 돈을 버는 단계에 진입했네요.";
+            if (value >= 50000000) return "🚗 웬만한 고급 세단 한 대값! 통장의 무게가 든든합니다.";
+            if (value >= 30000000) return "✈️ 전 세계 비즈니스석 세계일주를 몇 번이나 다녀올 거금입니다.";
+            if (value >= 10000000) return "💰 든든한 1,000만 원! 위기 상황에도 끄떡없는 방어막이 생겼어요.";
+            if (value >= 5000000) return "🌴 한 달 동안 최고급 리조트에서 디지털 노마드를 즐길 수 있습니다.";
+            if (value >= 1000000) return "📱 최신형 아이폰 프로 풀세트를 사고도 남는 큰 돈입니다!";
+            if (value >= 100000) return "🥩 이번 주말, 최고급 한우 파티를 열어도 충분합니다!";
+            return "❄️ 작은 눈뭉치가 만들어졌어요! 조금 더 굴려볼까요?";
+        }
+
+        function calculate() {
+            const dailyTotal = savingsItems.reduce((sum, item) => sum + item.price, 0);
+            const years = parseInt(document.getElementById('periodRange').value);
+            const rate = parseFloat(document.getElementById('rateRange').value) / 100 / 12;
+            const months = years * 12;
+            const monthlyCont = dailyTotal * 30;
+
+            let futureValue = 0;
+            if (rate === 0) {
+                futureValue = monthlyCont * months;
+            } else {
+                futureValue = monthlyCont * ((Math.pow(1 + rate, months) - 1) / rate);
+            }
+
+            // UI Update
+            document.getElementById('totalDailyText').innerText = dailyTotal.toLocaleString() + '원';
+            document.getElementById('periodText').innerText = years + '년';
+            document.getElementById('rateText').innerText = document.getElementById('rateRange').value + '%';
+            document.getElementById('finalResult').innerText = Math.round(futureValue).toLocaleString() + '원';
+            
+            const desc = document.getElementById('resultDescription');
+            desc.innerText = getDynamicMessage(futureValue);
+
+            // BG Color Change based on value
+            const card = document.getElementById('resultCard');
+            if (futureValue >= 100000000) {
+                card.className = 'bg-gold card p-8 text-white text-center transition-all duration-500';
+            } else {
+                card.className = 'bg-blue-600 card p-8 text-white text-center transition-all duration-500';
+            }
+        }
+    </script>
+</body>
+</html>
